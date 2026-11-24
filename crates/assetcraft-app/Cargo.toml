@@ -5,6 +5,14 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[lib]
+name = "assetcraft_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "assetcraft-app"
+path = "src/main.rs"
+
 [dependencies]
 assetcraft-core = { path = "../assetcraft-core" }
 assetcraft-store = { path = "../assetcraft-store" }
