@@ -126,6 +126,14 @@ impl AssetCraftApp {
         self.lang_de = de;
     }
 
+    pub fn set_search(&mut self, query: &str) {
+        if self.search_query != query {
+            self.search_query.clear();
+            self.search_query.push_str(query);
+            self.reload_data();
+        }
+    }
+
     pub fn render_embedded(&mut self, ui: &mut egui::Ui) {
         self.dark = ui.visuals().dark_mode;
         self.render_body(ui, false);
