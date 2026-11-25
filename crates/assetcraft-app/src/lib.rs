@@ -561,39 +561,48 @@ impl AppState {
         let mut next_selected = None;
         let mut maint_tag = None;
 
-        ui.columns(2, |cols| {
-            // Left Column: Asset Registry List
-            cols[0].group(|ui| {
-                ui.heading(bookend::t(self.lang_de, "Anlagen und Inventar", "Hardware & Asset Inventory"));
-                ui.horizontal(|ui| {
+        let render_inventory = |this: &mut Self, ui: &mut egui::Ui, next_sel: &mut Option<Asset>| {
+            ui.group(|ui| {
+                ui.heading(bookend::t(
+                    this.lang_de,
+                    "Anlagen und Inventar",
+                    "Hardware & Asset Inventory",
+                ));
+                ui.horizontal_wrapped(|ui| {
                     let tag_l = ui.label("Tag");
-                    ui.add(egui::TextEdit::singleline(&mut self.new_tag).desired_width(70.0))
+                    ui.add(egui::TextEdit::singleline(&mut this.new_tag).desired_width(64.0))
                         .labelled_by(tag_l.id);
                     let name_l = ui.label("Name");
-                    ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(140.0))
+                    ui.add(egui::TextEdit::singleline(&mut this.new_name).desired_width(120.0))
                         .labelled_by(name_l.id);
                     let cat_l = ui.label("Category");
-                    ui.add(egui::TextEdit::singleline(&mut self.new_category).desired_width(70.0))
+                    ui.add(egui::TextEdit::singleline(&mut this.new_category).desired_width(64.0))
                         .labelled_by(cat_l.id);
                     let cost_l = ui.label("Cost");
-                    ui.add(egui::TextEdit::singleline(&mut self.new_cost).desired_width(80.0))
+                    ui.add(egui::TextEdit::singleline(&mut this.new_cost).desired_width(72.0))
                         .labelled_by(cost_l.id);
                     if ui.button("Register").clicked() {
-                        self.register_asset();
+                        this.register_asset();
                     }
                     if ui.button("Load demo").clicked() {
-                        self.load_demo();
+                        this.load_demo();
                     }
                 });
-                ui.label(RichText::new("Categories include it, car, office, furniture, machine, other. Cost is Austrian: 1.499,00. Demo names say DEMO.").color(tokens(self.dark).text_weak));
+                ui.label(
+                    RichText::new(
+                        "Categories include it, car, office, furniture, machine, other. Cost is Austrian: 1.499,00. Demo names say DEMO.",
+                    )
+                    .color(tokens(this.dark).text_weak),
+                );
                 ui.add_space(4.0);
 
-                egui::ScrollArea::vertical()
+                egui::ScrollArea::both()
                     .id_salt("asset_scroll")
+                    .max_height(240.0)
                     .show(ui, |ui| {
                         egui::Grid::new("asset_grid")
                             .striped(true)
-                            .min_col_width(80.0)
+                            .min_col_width(72.0)
                             .show(ui, |ui| {
                                 ui.strong("Tag");
                                 ui.strong("Name");
@@ -603,11 +612,11 @@ impl AppState {
                                 ui.strong("Status");
                                 ui.end_row();
 
-                                for a in &self.assets {
-                                    let is_sel = self.selected_asset.as_ref().map(|s| &s.tag)
+                                for a in &this.assets {
+                                    let is_sel = this.selected_asset.as_ref().map(|s| &s.tag)
                                         == Some(&a.tag);
                                     if ui.selectable_label(is_sel, &a.tag).clicked() {
-                                        next_selected = Some(a.clone());
+                                        *next_sel = Some(a.clone());
                                     }
                                     ui.label(&a.name);
                                     ui.label(&a.category);
@@ -625,18 +634,19 @@ impl AppState {
                             });
                     });
             });
+        };
 
-            // Right Column: Asset Details & Maintenance Drawer
-            cols[1].group(|ui| {
+        let render_details = |this: &mut Self, ui: &mut egui::Ui, m_tag: &mut Option<String>| {
+            ui.group(|ui| {
                 ui.heading(bookend::t(
-                    self.lang_de,
+                    this.lang_de,
                     "Anlage und Wartung",
                     "Asset Details & Maintenance",
                 ));
                 ui.add_space(4.0);
 
-                if let Some(ref a) = self.selected_asset {
-                    ui.horizontal(|ui| {
+                if let Some(ref a) = this.selected_asset {
+                    ui.horizontal_wrapped(|ui| {
                         ui.label(
                             RichText::new(&a.tag)
                                 .color(Color32::from_rgb(56, 189, 248))
@@ -671,19 +681,23 @@ impl AppState {
                     }
 
                     ui.separator();
-                    ui.heading(bookend::t(self.lang_de, "Wartungsverlauf", "Maintenance History"));
-                    ui.horizontal(|ui| {
+                    ui.heading(bookend::t(
+                        this.lang_de,
+                        "Wartungsverlauf",
+                        "Maintenance History",
+                    ));
+                    ui.horizontal_wrapped(|ui| {
                         let k_l = ui.label("Kind");
-                        ui.add(egui::TextEdit::singleline(&mut self.maint_kind).desired_width(80.0))
+                        ui.add(egui::TextEdit::singleline(&mut this.maint_kind).desired_width(80.0))
                             .labelled_by(k_l.id);
                         let c_l = ui.label("Cost");
-                        ui.add(egui::TextEdit::singleline(&mut self.maint_cost).desired_width(70.0))
+                        ui.add(egui::TextEdit::singleline(&mut this.maint_cost).desired_width(70.0))
                             .labelled_by(c_l.id);
                         if ui.button("Add maintenance").clicked() {
-                            maint_tag = Some(a.tag.clone());
+                            *m_tag = Some(a.tag.clone());
                         }
                     });
-                    if self.selected_maint.is_empty() {
+                    if this.selected_maint.is_empty() {
                         ui.label(
                             RichText::new("No maintenance recorded for this asset.").italics(),
                         );
@@ -695,7 +709,7 @@ impl AppState {
                             ui.strong("Note");
                             ui.end_row();
 
-                            for m in &self.selected_maint {
+                            for m in &this.selected_maint {
                                 ui.label(m.date.format("%Y-%m-%d").to_string());
                                 ui.label(&m.kind);
                                 ui.label(format!("€{:.2}", m.cost_cents as f64 / 100.0));
@@ -710,7 +724,18 @@ impl AppState {
                     );
                 }
             });
-        });
+        };
+
+        if ui.available_width() >= 1200.0 {
+            ui.columns(2, |cols| {
+                render_inventory(self, &mut cols[0], &mut next_selected);
+                render_details(self, &mut cols[1], &mut maint_tag);
+            });
+        } else {
+            render_inventory(self, ui, &mut next_selected);
+            ui.add_space(6.0);
+            render_details(self, ui, &mut maint_tag);
+        }
 
         if let Some(asset) = next_selected {
             self.select_asset(asset);
