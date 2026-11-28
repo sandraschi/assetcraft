@@ -331,19 +331,34 @@ impl AppState {
                     bookend::t(self.lang_de, "Demo-Inventar laden", "Load demo inventory"),
                     "app.demo",
                 ),
-                Item::action(bookend::t(self.lang_de, "Aktualisieren", "Refresh"), "app.refresh"),
+                Item::action(
+                    bookend::t(self.lang_de, "Aktualisieren", "Refresh"),
+                    "app.refresh",
+                ),
             ],
             view: vec![
                 Item::action(bookend::t(self.lang_de, "Anlagen", "Assets"), "view.assets")
                     .checked(self.current_tab == ActiveTab::Assets),
-                Item::action(bookend::t(self.lang_de, "Abschreibung", "Depreciation"), "view.afa")
-                    .checked(self.current_tab == ActiveTab::AfaDepreciation),
-                Item::action(bookend::t(self.lang_de, "Lizenzen", "Licenses"), "view.licenses")
-                    .checked(self.current_tab == ActiveTab::Licenses),
-                Item::action(bookend::t(self.lang_de, "Etiketten", "Labels"), "view.labels")
-                    .checked(self.current_tab == ActiveTab::Labels),
-                Item::action(bookend::t(self.lang_de, "Fristen", "Expiries"), "view.expiries")
-                    .checked(self.current_tab == ActiveTab::Expiries),
+                Item::action(
+                    bookend::t(self.lang_de, "Abschreibung", "Depreciation"),
+                    "view.afa",
+                )
+                .checked(self.current_tab == ActiveTab::AfaDepreciation),
+                Item::action(
+                    bookend::t(self.lang_de, "Lizenzen", "Licenses"),
+                    "view.licenses",
+                )
+                .checked(self.current_tab == ActiveTab::Licenses),
+                Item::action(
+                    bookend::t(self.lang_de, "Etiketten", "Labels"),
+                    "view.labels",
+                )
+                .checked(self.current_tab == ActiveTab::Labels),
+                Item::action(
+                    bookend::t(self.lang_de, "Fristen", "Expiries"),
+                    "view.expiries",
+                )
+                .checked(self.current_tab == ActiveTab::Expiries),
             ],
             middle: Vec::new(),
         };
@@ -561,7 +576,9 @@ impl AppState {
         let mut next_selected = None;
         let mut maint_tag = None;
 
-        let render_inventory = |this: &mut Self, ui: &mut egui::Ui, next_sel: &mut Option<Asset>| {
+        let render_inventory = |this: &mut Self,
+                                ui: &mut egui::Ui,
+                                next_sel: &mut Option<Asset>| {
             ui.group(|ui| {
                 ui.heading(bookend::t(
                     this.lang_de,
@@ -688,11 +705,15 @@ impl AppState {
                     ));
                     ui.horizontal_wrapped(|ui| {
                         let k_l = ui.label("Kind");
-                        ui.add(egui::TextEdit::singleline(&mut this.maint_kind).desired_width(80.0))
-                            .labelled_by(k_l.id);
+                        ui.add(
+                            egui::TextEdit::singleline(&mut this.maint_kind).desired_width(80.0),
+                        )
+                        .labelled_by(k_l.id);
                         let c_l = ui.label("Cost");
-                        ui.add(egui::TextEdit::singleline(&mut this.maint_cost).desired_width(70.0))
-                            .labelled_by(c_l.id);
+                        ui.add(
+                            egui::TextEdit::singleline(&mut this.maint_cost).desired_width(70.0),
+                        )
+                        .labelled_by(c_l.id);
                         if ui.button("Add maintenance").clicked() {
                             *m_tag = Some(a.tag.clone());
                         }
@@ -937,10 +958,10 @@ impl AppState {
     fn render_afa(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.heading(bookend::t(
-            self.lang_de,
-            "AfA-Cockpit (lineare Absetzung für Abnutzung)",
-            "Austrian AfA (Absetzung für Abnutzung) Linear Depreciation Cockpit",
-        ));
+                self.lang_de,
+                "AfA-Cockpit (lineare Absetzung für Abnutzung)",
+                "Austrian AfA (Absetzung für Abnutzung) Linear Depreciation Cockpit",
+            ));
             ui.separator();
             if let Some(ref a) = self.selected_asset {
                 ui.label(format!("Viewing Asset: {} - {}", a.tag, a.name));
