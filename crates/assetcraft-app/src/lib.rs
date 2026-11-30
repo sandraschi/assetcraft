@@ -17,16 +17,17 @@ use craft_biz_ui::theme::{self, tokens};
 use eframe::egui::{self, Color32, RichText};
 use std::path::PathBuf;
 
+/// The craft-biz bus every craft shares: `CRAFT_BIZ_BUS`, else
+/// `%LOCALAPPDATA%\craft-biz\bus` (craft-biz `Bus::default_root`), where
+/// ShopCraft, BillCraft, StockCraft and TaskCraft read and write.
+/// `CRAFT_BUS_DIR`, the variable used here before, still wins when set.
 fn resolve_bus() -> Option<craft_biz::bus::Bus> {
     if let Ok(dir) = std::env::var("CRAFT_BUS_DIR") {
-        return Some(craft_biz::bus::Bus::new(std::path::PathBuf::from(dir)));
+        if !dir.trim().is_empty() {
+            return Some(craft_biz::bus::Bus::new(std::path::PathBuf::from(dir)));
+        }
     }
-    if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        return Some(craft_biz::bus::Bus::new(
-            std::path::PathBuf::from(local).join("craft-biz-bus"),
-        ));
-    }
-    None
+    Some(craft_biz::bus::Bus::new(craft_biz::bus::Bus::default_root()))
 }
 
 pub fn default_db() -> PathBuf {
