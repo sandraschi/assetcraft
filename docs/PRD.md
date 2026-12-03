@@ -17,14 +17,16 @@ Fixed assets with Austrian AfA, software licences and expiry dates for a small b
 3. Not overpay or under-license software.
 4. Never miss a warranty, certificate, domain, insurance or inspection date.
 
-## Today (v0.1.0)
+## Today (v0.1.1)
 
+- Desktop window `assetcraft-app` (egui) with File/Edit/View/Window/Help menu bar switching Assets, Depreciation, Licenses, and Labels, `--smoke` menu verification, and embeddable library surface for SMBCraft.
+- Shipped release `v0.1.1` on GitHub with NSIS installer, portable zip, plain binaries, `.mcpb` bundle, and `SHA256SUMS.txt`.
 - Assets with categories (default and minimum life, EKR account), maintenance log, disposal with gain/loss.
 - AfA engine in cents: Halbjahres-AfA, GWG with configurable limit, remainder to the final year.
 - `afa --emit` -> buchcraft drafts -> approved -> booked (verified end to end); posted AfA basis frozen by trigger.
 - Licences with seats, assignment guard, audit; keys never stored.
 - Expiries across warranties, renewals and deadlines; QR SVG labels; all-or-nothing CSV import.
-- 25 MCP tools ([TOOLS.md](TOOLS.md), generated and test-checked). `asset_drain_inbox` records an equipment reminder from a hire. It does not invent an asset or a cost.
+- 25 MCP tools ([TOOLS.md](TOOLS.md), generated and test-checked). `asset_drain_inbox` records an equipment reminder from a hire (`candidate.hired` via shared `craft-biz` bus). It does not invent an asset or a cost.
 
 ## Boundaries
 
@@ -34,7 +36,6 @@ Fixed assets with Austrian AfA, software licences and expiry dates for a small b
 
 ## Gaps (honest)
 
-- No egui window.
 - Degressive AfA, Luxustangente (car cost cap), IFB and non-calendar fiscal years not modelled.
 - Disposal sends no event (residual value booked by hand).
 - No direct import from rust-devices-mcp or winops inventory (CSV only).

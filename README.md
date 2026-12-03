@@ -11,7 +11,7 @@
 
 Fixed assets with Austrian AfA, software licences and expiry dates for a small business. One SQLite file, one binary that is both CLI and MCP server. Part of the back-office craft suite (replaces the asset Excel, the licence spreadsheet and the calendar reminders for certificates and Pickerl).
 
-Status: **v0.1.1, Tier 1** (store + CLI + MCP, tested). No desktop window yet. Synthetic demo data only; AfA rules not reviewed by a Steuerberater.
+Status: **v0.1.1** (store + CLI + MCP + egui desktop window `assetcraft-app` with File/Edit/View/Window/Help menu bar and SMBCraft embedding, NSIS installer + `.mcpb` bundle published on GitHub Releases, tested). Synthetic demo data only; AfA rules not reviewed by a Steuerberater.
 
 - How to use it day to day: [HELP.md](HELP.md)
 - What it is for and where it stops: [docs/PRD.md](docs/PRD.md)
@@ -77,7 +77,6 @@ Needs `../craft-biz` checked out next to this repo.
 
 ## Not done (honest list)
 
-- No egui desktop app.
 - Degressive AfA (section 7(1a)), Luxustangente for cars (40.000 EUR cap), investment allowance (IFB) and non-calendar fiscal years are not modelled.
 - Disposal sends no event: book the residual value (Anlagenabgang) and proceeds in buchcraft yourself.
 - No direct import from rust-devices-mcp or winops inventory yet; export those to CSV and use `import`.
