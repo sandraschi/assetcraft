@@ -8,3 +8,5 @@
 *.csv
 *.svg
 /dist
+HANDOVER.md
+HANDOVER_*.md
