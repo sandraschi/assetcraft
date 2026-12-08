@@ -1,5 +1,17 @@
 # assetcraft PRD
 
+## Part 1: What AssetCraft Is (For Founders & Friends)
+
+Every small business accumulates gear and subscriptions faster than expected: laptops, monitors, cameras, test hardware, software licenses, and domain renewals. A year later, nobody remembers who has the spare MacBook, when the warranty expires, or how much depreciation your accountant needs to book at year-end.
+
+**AssetCraft** is a tidy, local register for everything your company owns or licenses. It records each piece of hardware and software, who it is assigned to, its serial number, purchase price, warranty or license expiry date, and calculates standard Austrian annual depreciation automatically so your books stay accurate without spreadsheet gymnastics.
+
+**What AssetCraft deliberately does not do:** It does not install spyware or remote-management agents on employee laptops, and it does not auto-renew subscriptions on your credit card.
+
+---
+
+## Part 2: Engineering & Acceptance Specification
+
 ## What it is
 
 Fixed assets with Austrian AfA, software licences and expiry dates for a small business. Pure Rust, ArtCraft pattern. Suite plan: `BACKOFFICE_CRAFT_SUITE.md`, section 4.4.
