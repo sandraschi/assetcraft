@@ -2,6 +2,7 @@
 
 ## 0.2.0 - 2026-12-22
 
+- Fixed: headings in the standalone window showed as empty boxes, because the window never loaded the shared fonts.
 - Shared window library updated to craft-biz v0.3.7.
 - Uses the shared craft bus folder, so events from the other crafts arrive.
 - MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.

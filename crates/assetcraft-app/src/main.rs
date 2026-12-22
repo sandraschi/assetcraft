@@ -68,6 +68,9 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "assetcraft-app",
         native_options,
-        Box::new(|_cc| Ok(Box::new(state))),
+        Box::new(|cc| {
+            craft_biz_ui::theme::install_fonts(&cc.egui_ctx);
+            Ok(Box::new(state))
+        }),
     )
 }

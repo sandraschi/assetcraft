@@ -6,6 +6,7 @@ Changes since v0.1.1.
 
 ## What is new
 
+- Fixed: headings in the standalone window showed as empty boxes, because the window never loaded the shared fonts.
 - Register assets, licences, maintenance and expiries from the window.
 - A `candidate.hired` event from hirecraft records an equipment reminder. It does not invent a purchase.
 - Asset list layout adapts to the window width, so the right pane no longer overlaps.
