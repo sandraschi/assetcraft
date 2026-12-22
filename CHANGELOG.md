@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased - 2026-11-13
+## 0.2.0 - 2026-12-22
+
+- Shared window library updated to craft-biz v0.3.7.
+- Uses the shared craft bus folder, so events from the other crafts arrive.
+- MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.
+- Installer: asks you to close a running app before installing or uninstalling.
 
 - The window menu is File, Edit, View, Window, and Help. View switches Assets, Depreciation, Licenses, and Labels. `--smoke` checks the menu.
 - A `candidate.hired` event from hirecraft records an equipment reminder. It does not invent a purchase.
