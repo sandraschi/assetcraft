@@ -30,6 +30,8 @@ fn resolve_bus() -> Option<craft_biz::bus::Bus> {
     Some(craft_biz::bus::Bus::new(craft_biz::bus::Bus::default_root()))
 }
 
+pub mod suite;
+
 pub fn default_db() -> PathBuf {
     if let Ok(p) = std::env::var("ASSETCRAFT_DB") {
         if !p.trim().is_empty() {
@@ -97,6 +99,9 @@ pub struct AssetCraftApp {
     maint_kind: String,
     maint_cost: String,
     afa_year: String,
+    /// On the suite shell: no own header and tab row (the shell has the
+    /// rail, the menus and the status bar).
+    suite: bool,
 }
 
 type AppState = AssetCraftApp;
@@ -175,6 +180,7 @@ impl AssetCraftApp {
             maint_kind: "service".into(),
             maint_cost: String::new(),
             afa_year: Local::now().format("%Y").to_string(),
+            suite: false,
         };
         app.reload_data();
         app
@@ -402,36 +408,38 @@ impl eframe::App for AppState {
 impl AppState {
     fn render_body(&mut self, ui: &mut egui::Ui, standalone: bool) {
         // Header Bar
-        ui.horizontal(|ui| {
-            ui.heading(
-                RichText::new("AssetCraft")
-                    .color(Color32::from_rgb(56, 189, 248))
-                    .strong(),
-            );
-            ui.label(
-                RichText::new("- Hardware & Software Inventory, AfA Depreciation, and QR Tags")
-                    .italics(),
-            );
+        if !self.suite {
+            ui.horizontal(|ui| {
+                ui.heading(
+                    RichText::new("AssetCraft")
+                        .color(Color32::from_rgb(56, 189, 248))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new("- Hardware & Software Inventory, AfA Depreciation, and QR Tags")
+                        .italics(),
+                );
 
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if standalone {
-                    let theme_label = if self.dark {
-                        "Light theme"
-                    } else {
-                        "Dark theme"
-                    };
-                    if ui.button(theme_label).clicked() {
-                        self.dark = !self.dark;
-                        theme::apply(ui.ctx(), self.dark);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if standalone {
+                        let theme_label = if self.dark {
+                            "Light theme"
+                        } else {
+                            "Dark theme"
+                        };
+                        if ui.button(theme_label).clicked() {
+                            self.dark = !self.dark;
+                            theme::apply(ui.ctx(), self.dark);
+                        }
                     }
-                }
-                if ui.button("Refresh").clicked() {
-                    self.reload_data();
-                }
+                    if ui.button("Refresh").clicked() {
+                        self.reload_data();
+                    }
+                });
             });
-        });
 
-        ui.separator();
+            ui.separator();
+        }
 
         // High-level Stats Bar
         let total_assets = self.assets.len();
@@ -441,21 +449,27 @@ impl AppState {
 
         ui.horizontal(|ui| {
             ui.group(|ui| {
-                ui.label(RichText::new("Total Assets:").color(Color32::GRAY));
+                ui.label(RichText::new("Total Assets:").color(theme::current(ui.ctx()).text_weak));
                 ui.label(RichText::new(format!("{total_assets}")).strong());
             });
             ui.group(|ui| {
-                ui.label(RichText::new("Acquisition Cost:").color(Color32::GRAY));
+                ui.label(
+                    RichText::new("Acquisition Cost:").color(theme::current(ui.ctx()).text_weak),
+                );
                 ui.label(
                     RichText::new(format!("€{:.2}", total_cost_cents as f64 / 100.0)).strong(),
                 );
             });
             ui.group(|ui| {
-                ui.label(RichText::new("Software Licenses:").color(Color32::GRAY));
+                ui.label(
+                    RichText::new("Software Licenses:").color(theme::current(ui.ctx()).text_weak),
+                );
                 ui.label(RichText::new(format!("{total_licenses}")).strong());
             });
             ui.group(|ui| {
-                ui.label(RichText::new("Assigned Seats:").color(Color32::GRAY));
+                ui.label(
+                    RichText::new("Assigned Seats:").color(theme::current(ui.ctx()).text_weak),
+                );
                 ui.label(RichText::new(format!("{total_seats_assigned}")).strong());
             });
         });
@@ -471,49 +485,51 @@ impl AppState {
         ui.add_space(8.0);
 
         // Tab Navigation
-        ui.horizontal(|ui| {
-            if ui
-                .selectable_label(self.current_tab == ActiveTab::Assets, "Asset Registry")
-                .clicked()
-            {
-                self.current_tab = ActiveTab::Assets;
-            }
-            if ui
-                .selectable_label(
-                    self.current_tab == ActiveTab::AfaDepreciation,
-                    "AfA Depreciation Cockpit",
-                )
-                .clicked()
-            {
-                self.current_tab = ActiveTab::AfaDepreciation;
-            }
-            if ui
-                .selectable_label(
-                    self.current_tab == ActiveTab::Licenses,
-                    "Software Licenses & Seats",
-                )
-                .clicked()
-            {
-                self.current_tab = ActiveTab::Licenses;
-            }
-            if ui
-                .selectable_label(self.current_tab == ActiveTab::Expiries, "Expiries")
-                .clicked()
-            {
-                self.current_tab = ActiveTab::Expiries;
-            }
-            if ui
-                .selectable_label(
-                    self.current_tab == ActiveTab::Labels,
-                    "QR Labels & Barcodes",
-                )
-                .clicked()
-            {
-                self.current_tab = ActiveTab::Labels;
-            }
-        });
+        if !self.suite {
+            ui.horizontal(|ui| {
+                if ui
+                    .selectable_label(self.current_tab == ActiveTab::Assets, "Asset Registry")
+                    .clicked()
+                {
+                    self.current_tab = ActiveTab::Assets;
+                }
+                if ui
+                    .selectable_label(
+                        self.current_tab == ActiveTab::AfaDepreciation,
+                        "AfA Depreciation Cockpit",
+                    )
+                    .clicked()
+                {
+                    self.current_tab = ActiveTab::AfaDepreciation;
+                }
+                if ui
+                    .selectable_label(
+                        self.current_tab == ActiveTab::Licenses,
+                        "Software Licenses & Seats",
+                    )
+                    .clicked()
+                {
+                    self.current_tab = ActiveTab::Licenses;
+                }
+                if ui
+                    .selectable_label(self.current_tab == ActiveTab::Expiries, "Expiries")
+                    .clicked()
+                {
+                    self.current_tab = ActiveTab::Expiries;
+                }
+                if ui
+                    .selectable_label(
+                        self.current_tab == ActiveTab::Labels,
+                        "QR Labels & Barcodes",
+                    )
+                    .clicked()
+                {
+                    self.current_tab = ActiveTab::Labels;
+                }
+            });
 
-        ui.separator();
+            ui.separator();
+        }
 
         match self.current_tab {
             ActiveTab::Assets => self.render_assets(ui),

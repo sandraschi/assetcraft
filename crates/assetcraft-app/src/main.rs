@@ -1,4 +1,5 @@
-//! `assetcraft-app`: Standalone binary entrypoint for AssetCraft.
+//! `assetcraft-app`: the AssetCraft window on the craft-biz-ui suite shell.
+//! `assetcraft-app --classic` opens the earlier bookend window.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use assetcraft_app::{default_db, AssetCraftApp};
@@ -24,7 +25,12 @@ struct Cli {
 }
 
 fn main() -> eframe::Result<()> {
-    let cli = Cli::parse();
+    let raw: Vec<String> = std::env::args().collect();
+    if !raw.iter().any(|a| a == "--classic") {
+        suite_window(raw);
+        return Ok(());
+    }
+    let cli = Cli::parse_from(raw.iter().filter(|a| *a != "--classic"));
 
     if cli.smoke {
         let db_path = cli.db.unwrap_or_else(default_db);
@@ -73,4 +79,46 @@ fn main() -> eframe::Result<()> {
             Ok(Box::new(state))
         }),
     )
+}
+
+/// The standard craft window (suite shell).
+fn suite_window(raw: Vec<String>) {
+    use assetcraft_app::suite::{settings_file, AssetSuite};
+    use craft_biz_ui::app::{self, Args, Shell};
+    let args = match Args::parse_from(raw.into_iter().skip(1)) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e}");
+            std::process::exit(if e == app::HELP { 0 } else { 2 });
+        }
+    };
+    let db = args.db.clone().unwrap_or_else(default_db);
+    let suite = match AssetSuite::open(db) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("assetcraft: {e}");
+            std::process::exit(1);
+        }
+    };
+    let settings = settings_file();
+    if let Some(parent) = settings.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let mut sh = Shell::new(suite, Some(settings)).with_args(&args);
+    if args.smoke {
+        match sh.smoke() {
+            Ok(v) => {
+                println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
+                std::process::exit(0);
+            }
+            Err(e) => {
+                eprintln!("smoke: {e}");
+                std::process::exit(1);
+            }
+        }
+    }
+    if let Err(e) = sh.run(args.size.or(Some((1240.0, 800.0)))) {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
 }
