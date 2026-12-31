@@ -1,6 +1,10 @@
-# AssetCraft v0.2.1
+# AssetCraft v0.2.2
 
 **Pre-release**, because the README has no Implemented / Partial / Planned feature matrix yet.
+
+## New in 0.2.2
+
+- Fixed: Copy and paste work with other programs, and web links open in the browser. Before, neither did. Languages such as Japanese and Chinese show up properly.
 
 ## New in 0.2.1
 
@@ -26,11 +30,11 @@
 
 ## Downloads (Windows x64)
 
-- `assetcraft-0.2.1-setup.exe`: installer for your user account, no admin rights needed.
+- `assetcraft-0.2.2-setup.exe`: installer for your user account, no admin rights needed.
 - `assetcraft-app.exe`: the desktop window.
 - `assetcraft.exe`: command line and MCP server.
-- `assetcraft-v0.2.1.mcpb`: extension for Claude Desktop.
-- `assetcraft-0.2.1-windows-x64-portable.zip`: the same programs in one folder.
+- `assetcraft-v0.2.2.mcpb`: extension for Claude Desktop.
+- `assetcraft-0.2.2-windows-x64-portable.zip`: the same programs in one folder.
 - `SHA256SUMS.txt`: checksums.
 
 The files are not code-signed. If Windows SmartScreen warns, choose More info > Run anyway.
