@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 - 2026-12-31
+
+- Fixed: The programs start on a Windows without the Visual C++ runtime. Before, they needed `VCRUNTIME140.dll` and did not start on a fresh Windows.
+- Fixed: No black console window beside the app.
+- Shared window library updated to craft-biz v0.3.13: clickable groups in the side bar, warning and error text that is readable on every skin, and AI keys kept in the system credential store instead of a plain text file.
+- AssetCraft uses the shared craft window: side bar with the five pages, menus, Help Center, command palette, skins and a chat that can use the asset tools. `--classic` opens the earlier window.
+- Fixed: the figures above the pages were hard to read in light mode.
+
 ## 0.2.0 - 2026-12-22
 
 - Fixed: headings in the standalone window showed as empty boxes, because the window never loaded the shared fonts.
