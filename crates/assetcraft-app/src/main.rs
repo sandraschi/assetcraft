@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! `assetcraft-app`: the AssetCraft window on the craft-biz-ui suite shell.
 //! `assetcraft-app --classic` opens the earlier bookend window.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
